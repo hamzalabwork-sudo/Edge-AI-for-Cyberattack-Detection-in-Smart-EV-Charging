@@ -50,9 +50,13 @@ the sibling PoA2 reproductions in this lab's other repos,
 detections (93.3% accuracy) gated through real PoA² consensus (7
 validators, 2 Byzantine, Eq. 3-4), with 28/30 committed on-chain and 0
 verification mismatches against a freshly-deployed `SecurityEventLedger`
-contract, plus a 50-event abstract-consensus run at higher volume. See
-that folder's README for contract addresses, transaction counts, and the
-TLS/nonce-race issues encountered along the way. "PureChain" as a
+contract; a 50-event abstract-consensus run at higher volume; and a
+72-round real benign-operation run (7 honest validators, matching Sec.
+IV-D's "72 hours... all seven validator nodes maintain Trust Scores above
+0.91" claim) with all 72 rounds anchored, 0 mismatches, and every
+validator's real Association Score verified to stay above 0.91 throughout.
+See that folder's README for contract addresses, transaction counts, and
+the TLS/nonce-race issues encountered along the way. "PureChain" as a
 *protocol* (throughput/latency/energy vs. Ethereum PoW and Tendermint PoS,
 Table V) is still compared using the paper's own reported, published
 characteristics rather than re-derived — that comparison is inherently
@@ -100,6 +104,7 @@ On-Chain Real world Deployment/    Real PureChain testnet integration (see its o
   security_ledger_client.py          purechainlib wrapper
   run_detection_with_onchain_poa2.py Real HybridCNNBiLSTM + real PoA2 consensus, anchored live
   record_events_demo.py              Abstract PoA2 consensus at higher volume, anchored live
+  run_trust_evolution_onchain.py     Sec. IV-D's 72h benign trust-score claim, anchored live
 ```
 
 ## Setup

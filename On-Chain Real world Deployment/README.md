@@ -21,6 +21,7 @@ a real chain, anchoring real edge-detection outcomes, not just run locally.
 | Deployer (throwaway key, zero-gas, unfunded) | `0xaF6a039D99BB124e5e4a5425fA3e2391d0eC277a` |
 | Abstract-consensus contract (`record_events_demo.py`) | `0x57f7334Bf432CCc3D75529B3CeDA5020890b0221` -- 50/50 real tx sent, 40 committed / 10 correctly rejected, 0 mismatches |
 | **Real-detection contract (`run_detection_with_onchain_poa2.py`)** | `0xdf9c0b0db8705B38E9BD2FEe9187Bd06Edad52B6` -- 30/30 real hybrid-model detections anchored, 0 mismatches (see below) |
+| **Trust-evolution contract (`run_trust_evolution_onchain.py`)** | `0xf9122FDA0909742148F612CAb2f67347727b9d23` -- 72/72 real consensus rounds anchored, 0 mismatches, all 7 validators verified above the 0.91 trust floor throughout (see below) |
 
 ### Real detection + on-chain PoA2 result (`run_detection_with_onchain_poa2.py 30`)
 
@@ -40,6 +41,23 @@ This mirrors the sibling `Blockchain-as-Enforcer` repo's
 `run_fl_with_onchain_poa2.py`: the on-chain commit/reject outcome is driven
 by a real model's real correctness on real (synthetic) data, not a
 randomized placeholder.
+
+### Real trust-score evolution over 72 real rounds (`run_trust_evolution_onchain.py 72`)
+
+The local simulation's `trust_scores_chart.png` (Sec. IV-D: "over 72 hours
+of continuous operation, all seven validator nodes maintain Trust Scores
+above 0.91") only ever ran locally -- neither `record_events_demo.py` nor
+`run_detection_with_onchain_poa2.py` reports individual validators' trust
+trajectories, both being 2/7-Byzantine scenarios about consensus
+robustness rather than benign-operation trust stability. This script closes
+that gap: 7 **honest** validators, every block valid (matching the paper's
+benign scenario exactly), run for 72 real on-chain rounds (one round per
+paper "hour"). Minimum Association Score per validator across all 72
+rounds: `{0: 0.970, 1: 0.965, 2: 0.980, 3: 0.951, 4: 0.938, 5: 0.954, 6:
+0.977}` -- **all seven stayed above 0.91 the entire time**, anchored in
+185.0s (including 12 transient nonce-race retries, the most of any run so
+far given the longer transaction sequence) with all 72 on-chain records
+verified to exactly match the real trajectory -- 0 mismatches.
 
 ### Abstract consensus at scale (`record_events_demo.py 50`)
 
@@ -124,8 +142,12 @@ configured `OWNER_ADDRESS`.
    classifies held-out events, runs real PoA2 consensus per event (block
    validity = whether the detection matches ground truth), and anchors
    every event's real outcome on a freshly-deployed `SecurityEventLedger`.
+6. `python run_trust_evolution_onchain.py [n_rounds]` (default 72) -- the
+   benign-operation counterpart: 7 honest validators, every block valid,
+   real per-round Association Scores tracked and anchored on-chain, closing
+   the gap left by the local-only `trust_scores_chart.png` (Sec. IV-D).
 - `chain_utils.py` -- the shared `record_with_retry()` helper (see "A
-  transient nonce race condition" above) used by scripts 4-5.
+  transient nonce race condition" above) used by scripts 4-6.
 - `security_ledger_client.py` -- thin `purechainlib` wrapper
   (`PureChainSecurityLedger`) mirroring `Blockchain-as-Enforcer`'s
   `PureChainTrustLedger` for this repo's event data model.
