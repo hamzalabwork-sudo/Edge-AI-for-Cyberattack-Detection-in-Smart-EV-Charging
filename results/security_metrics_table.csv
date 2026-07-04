@@ -1,0 +1,11 @@
+Metric,Value
+Min validator trust score (72h),0.938
+Replay attack resistance,100.0%
+Spoofing attack resistance,100.0%
+Transaction tampering detection,98.6%
+Data integrity verification,99.90%
+PDR (benign),99.6%
+"PDR (DDoS, undefended)",87.3%
+"PDR (DDoS, defended)",96.8%
+System availability (defended),99.3%
+System availability (undefended),84.6%

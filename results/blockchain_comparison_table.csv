@@ -1,0 +1,7 @@
+Metric,PoW (Ethereum),PoS (Tendermint),PureChain (PoA2)
+Throughput (TPS),87,412,1240
+Consensus Latency (ms),12400,980,320
+Block Generation Time (s),18.6,4.2,1.8
+Energy / 1K Txns (Wh),847,3.4,0.12
+Storage / 10K Txns (MB),8.4,4.7,2.1
+Comm. Overhead (KB/block),142,68,31

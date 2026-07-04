@@ -1,0 +1,8 @@
+Attack Class,Precision (%),Recall (%),F1-Score (%),FPR (%)
+Normal,99.5,95.9,97.7,0.1
+DDoS,95.6,99.0,97.3,0.9
+False Data Injection,87.1,94.1,90.5,2.6
+Spoofing,85.4,86.3,85.9,2.8
+Ransomware/Malware,90.1,91.4,90.8,2.1
+Unauthorized Access,100.0,90.9,95.2,0.0
+Macro Average,93.0,92.9,92.9,1.4

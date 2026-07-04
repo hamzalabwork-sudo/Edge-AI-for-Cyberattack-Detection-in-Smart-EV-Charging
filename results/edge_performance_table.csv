@@ -1,0 +1,7 @@
+Metric,Low (200),Normal (500),Peak (1500)
+Detection Latency (ms),3.1,4.2,7.8
+Edge Response Time (ms),3.8,5.1,9.3
+Consensus Latency (ms),320,320,320
+CPU Utilization (%),18,31,74
+Memory Usage (GB),1.9,2.8,6.1
+Cloud Offload Rate (%),1.2,3.7,5.1
