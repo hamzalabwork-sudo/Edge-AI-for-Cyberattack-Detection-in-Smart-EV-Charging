@@ -43,15 +43,21 @@ paper's own finding), tuned so the model ordering (CNN < BiLSTM < hybrid)
 and absolute accuracy land near the paper's reported range — see inline
 comments for the specific tuning.
 
-**No live blockchain calls.** Unlike the sibling PoA2 reproduction in this
-lab's other repos, this one does not attempt to connect to the real
-PureChain testnet — the local `evshield/consensus.py` module implements
-the actual PoA² weighted-voting math (Eq. 3-4) and is exercised directly
-(see `run_blockchain_comparison.py`'s "local PoA2 mechanism check"), but
-"PureChain" as a *protocol* is compared against Ethereum PoW and Tendermint
-PoS using the paper's own reported, published characteristics (Table V) —
-that comparison is inherently about known protocol properties, not
-something to re-derive by training a model.
+**Live blockchain calls, for the consensus layer specifically.** Matching
+the sibling PoA2 reproductions in this lab's other repos,
+`On-Chain Real world Deployment/` connects to the real PureChain testnet
+(`purechainlib`) and anchors real outcomes on it: 30 real `HybridCNNBiLSTM`
+detections (93.3% accuracy) gated through real PoA² consensus (7
+validators, 2 Byzantine, Eq. 3-4), with 28/30 committed on-chain and 0
+verification mismatches against a freshly-deployed `SecurityEventLedger`
+contract, plus a 50-event abstract-consensus run at higher volume. See
+that folder's README for contract addresses, transaction counts, and the
+TLS/nonce-race issues encountered along the way. "PureChain" as a
+*protocol* (throughput/latency/energy vs. Ethereum PoW and Tendermint PoS,
+Table V) is still compared using the paper's own reported, published
+characteristics rather than re-derived — that comparison is inherently
+about known protocol properties, not something a live testnet connection
+would change.
 
 **Consequences:**
 - The qualitative story reproduces well: the hybrid model beats both of
@@ -89,6 +95,11 @@ experiments/            One script per paper section, producing plots + CSV tabl
   run_security_metrics.py        Sec. IV-D/E: trust scores, attack resistance, PDR, availability
   run_all.py                     Runs everything above
 results/                Generated PNGs + CSVs (already populated from a sample run)
+On-Chain Real world Deployment/    Real PureChain testnet integration (see its own README)
+  contracts/SecurityEventLedger.sol  On-chain event + PoA2 vote record
+  security_ledger_client.py          purechainlib wrapper
+  run_detection_with_onchain_poa2.py Real HybridCNNBiLSTM + real PoA2 consensus, anchored live
+  record_events_demo.py              Abstract PoA2 consensus at higher volume, anchored live
 ```
 
 ## Setup
@@ -98,9 +109,9 @@ pip install -r requirements.txt
 ```
 
 Requires Python 3.10+, PyTorch (CPU is fine), scikit-learn, matplotlib,
-pandas. `purechainlib` is listed for parity with this lab's other PureChain
-reproductions but isn't required by any script here (no live chain calls
-are made — see above).
+pandas. `purechainlib` is only needed for the scripts in
+`On-Chain Real world Deployment/` (see that folder's own README) — the
+experiments below are all local and don't touch it.
 
 ## Running
 
@@ -113,6 +124,11 @@ python -m experiments.run_scalability
 python -m experiments.run_security_metrics
 python -m experiments.run_all              # everything above
 ```
+
+Real on-chain scripts live in `On-Chain Real world Deployment/` and are run
+from inside that folder (`python setup_wallet.py`, `python
+deploy_security_ledger.py`, `python run_detection_with_onchain_poa2.py 30`,
+...) — see that folder's own README for the full walkthrough and results.
 
 ## Design decisions worth knowing about
 
@@ -145,6 +161,15 @@ python -m experiments.run_all              # everything above
   *not* calibrated — they're 100% by construction, since the framework's
   own design (hash-anchored event records, cryptographic identity) makes
   them deterministically detectable, not probabilistically.
+- **On-chain block validity is tied to real model correctness, not a coin
+  flip.** In `run_detection_with_onchain_poa2.py`, a "valid" block is
+  defined as one where the edge node's detection actually matches ground
+  truth — so the on-chain commit/reject outcome is driven by the real
+  hybrid model's real mistakes, not a randomized placeholder. The separate
+  `record_events_demo.py` still uses a randomized ~85%/15% valid/invalid
+  mix (matching the sibling `Blockchain-as-Enforcer` repo's equivalent
+  script) specifically to exercise the consensus math at higher volume
+  without needing to retrain a model per transaction.
 
 ## License
 
